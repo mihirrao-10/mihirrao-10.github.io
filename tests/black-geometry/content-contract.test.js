@@ -59,12 +59,18 @@ test('generated notes remain unique links to real PDFs in non-empty groups', asy
     await fs.access(new URL(attr(link, 'href'), root));
   }
   const courseGroup = all(notes, node => attr(node, 'aria-labelledby') === 'notes-courses')[0];
+  for (const summary of all(notes, node => hasClass(node, 'notes-summary')))
+    assert.doesNotMatch(normalize(text(summary)), /\blectures?\b/i);
   for (const card of courseGroup ? all(courseGroup, node => hasClass(node, 'note')) : []) {
+    assert.equal(attr(card, 'style'), undefined);
+    const children = card.childNodes.filter(node => node.tagName);
+    assert.deepEqual(children.map(node => attr(node, 'class')), ['note-link', 'note-byline']);
+    assert.match(normalize(text(children[1])), /^.+ · .+ · Course$/);
     const sources = all(card, node => node.tagName === 'a' && hasClass(node, 'course-source'));
     assert.equal(sources.length, 1);
     assert.match(attr(sources[0], 'href'), /^https?:\/\//);
     assert.match(attr(sources[0], 'aria-label'), /^Course website: .+/);
-    assert.equal(normalize(text(sources[0])), 'Course ↗');
+    assert.equal(normalize(text(sources[0])), 'Course');
   }
   for (const group of all(notes, node => hasClass(node, 'notes-group')))
     assert.ok(all(group, node => hasClass(node, 'note')).length > 0);
