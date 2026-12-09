@@ -73,8 +73,8 @@ export function createNavigation({ scenes, onChange, signal }) {
   });
   function step(direction) {
     const index = ids.indexOf(current.id);
-    const id = ids[index + direction];
-    if (!id) return false;
+    const id = ids[(index + direction + ids.length) % ids.length];
+    if (id === current.id) return false;
     history.pushState(null, '', `#${id}`);
     select();
     return true;

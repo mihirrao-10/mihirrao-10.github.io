@@ -26,20 +26,22 @@ test('trackpad scrolling and mouse drags outside the artwork do not change pages
   await expect(page.locator('.navigation-hint')).toBeVisible();
 });
 
-test('tabs keep the hint until a successful arrow-key page change, then only reload restores it', async ({ page }) => {
+test('arrow keys wrap both ends and hide the hint until reload', async ({ page }) => {
   await openStatic(page);
   const hint = page.locator('.navigation-hint');
-  await expect(hint).toBeVisible();
-  await page.keyboard.press('ArrowLeft');
   await expect(hint).toBeVisible();
   await page.locator('.site-index a[href="#education"]').click();
   await current(page, 'education');
   await expect(hint).toBeVisible();
   await page.locator('.site-index a[href="#top"]').click();
   await expect(hint).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await current(page, 'notes');
+  await expect(hint).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await current(page, 'top');
   await page.keyboard.press('ArrowRight');
   await current(page, 'education');
-  await expect(hint).toBeHidden();
   await page.locator('.site-index a[href="#teaching"]').click();
   await expect(hint).toBeHidden();
   await page.keyboard.press('ArrowLeft');
