@@ -92,7 +92,8 @@ export class PreparedPath extends THREE.Curve {
 
 /** All pages share one renderer and keep their prepared cosmic buffers resident. */
 export async function createWorld({container,quality='high',onFailure,initialTarget='hero'}) {
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+  // The scene layer handles depth and MSAA. The canvas only receives flat quads.
+  const renderer=new THREE.WebGLRenderer({alpha:true,depth:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0xf5f2eb,0);
   const canvas=renderer.domElement;canvas.setAttribute('aria-hidden','true');container.append(canvas);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,60);
@@ -103,7 +104,11 @@ export async function createWorld({container,quality='high',onFailure,initialTar
   const viewCamera=new THREE.PerspectiveCamera(),rotation=new THREE.Quaternion(),drag=new THREE.Quaternion(),inverseView=new THREE.Quaternion();
   // Resolve each complete scene before fading. Fading particle opacities changes
   // optical density nonlinearly; shared depth also makes solid bodies pop.
-  const layer=new THREE.WebGLRenderTarget(64,64,{samples:4,depthBuffer:true});
+  const layer = new THREE.WebGLRenderTarget(64, 64, {
+    samples: 4, depthBuffer: true,
+    // Only color is composited. Each scene starts with freshly cleared depth.
+    resolveDepthBuffer: false, storeMultisampledDepthBuffer: false,
+  });
   const composite=new THREE.Scene(),compositeCamera=new THREE.Camera();
   const compositeMaterial=new THREE.ShaderMaterial({
     uniforms:{image:{value:layer.texture},weight:{value:1}},
@@ -119,12 +124,6 @@ export async function createWorld({container,quality='high',onFailure,initialTar
     for(const model of models.values())model.cosmos.dispose();
     models.clear();layer.dispose();quad.geometry.dispose();compositeMaterial.dispose();renderer.dispose();canvas.remove();
   }
-  try{
-    for(const name of COSMIC_TARGETS){
-      const cosmos=createCosmos(name);cosmos.root.visible=false;scene.add(cosmos.root);
-      models.set(name,{name,cosmos,orbitStart:0,orientation:[0,0,0,1]});
-    }
-  }catch(error){disposeResources();throw error;}
   let disposed=false,shaderFailed=false,frames=0,warmedTargets=0,currentQuality=quality,preparing=true;
   let width=1,height=1,lastDpr=devicePixelRatio,dprCeiling=QUALITY[quality].dpr;
   let bufferWidth=0,bufferHeight=0,bufferDpr=0;
@@ -229,16 +228,23 @@ export async function createWorld({container,quality='high',onFailure,initialTar
   };
   try{
     resize();
-    await renderer.compileAsync(composite,compositeCamera);
-    // Compile visible objects, then draw all geometry and maps into the same
-    // multisampled target used live. Invisible roots are skipped by compileAsync.
+    // Overlap shader compilation with sampling the next scene. Compile against
+    // the same output color space each pass will use during animation.
+    const programs = [renderer.compileAsync(composite, compositeCamera)];
+    renderer.setRenderTarget(layer);
+    for (const name of COSMIC_TARGETS) {
+      // Give input and the loading animation a turn between particle batches.
+      if (models.size) await (globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0)));
+      const cosmos = createCosmos(name);
+      scene.add(cosmos.root);
+      models.set(name, { name, cosmos, orbitStart: 0, orientation: [0, 0, 0, 1] });
+      programs.push(renderer.compileAsync(cosmos.root, camera, scene));
+    }
+    await Promise.all(programs);
     for(const name of COSMIC_TARGETS){
       if(disposed||renderer.getContext().isContextLost())throw new Error('Graphics preparation interrupted');
-      const root=models.get(name).cosmos.root;root.visible=true;
-      await renderer.compileAsync(scene,camera);root.visible=false;
       world.render({state:{target:name,nextTarget:name,blend:0},time:0});
       warmedTargets++;preparedScenes.push(name);
-      await new Promise(resolve=>setTimeout(resolve,0));
     }
     preparing=false;resize();
     world.render({state:{target:initialTarget,nextTarget:initialTarget,blend:0},time:0});

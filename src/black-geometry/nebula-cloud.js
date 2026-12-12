@@ -29,7 +29,7 @@ function dustMaterial(scene,soft) {
         p+=vec3(.14,.11,.16)*(sin(time*vec3(.42,.35,.38)+seed)-sin(seed));
         vec4 v=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*v;
         float natural=starSize*viewportHeight/765.0*12.0/max(1.0,-v.z);
-        gl_PointSize=clamp(natural,.7*pixelRatio,mix(6.0,20.0,soft)*pixelRatio);
+        gl_PointSize=clamp(natural,1.8,mix(6.0,20.0,soft)*pixelRatio);
         alpha=strength*min(1.0,natural*natural/(gl_PointSize*gl_PointSize))*(.90+.10*sin(time*.55+phase));
       }`,
     fragmentShader:`uniform float presence,soft;varying float alpha;

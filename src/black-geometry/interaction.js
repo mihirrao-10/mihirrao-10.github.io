@@ -127,6 +127,7 @@ export function createInteraction({ element, hint, onChange = () => {} }) {
   return {
     snapshot,
     isDragging: () => dragging,
+    isMoving: () => dragging || velocity[0] !== 0 || velocity[1] !== 0,
     setEnabled,
     cancel,
     reset,

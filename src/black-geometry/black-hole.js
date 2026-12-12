@@ -7,15 +7,23 @@ uniform float time,presence;
 uniform vec3 localCamera;
 varying vec3 vLocal;
 ${NOISE}
+float filteredNoise(vec3 p,float footprint){
+ if(footprint>=.75)return .5;
+ return mix(.5,noise(p),1.0-smoothstep(.25,.75,footprint));
+}
 float diskNoise(vec3 p,float footprint){
  float value=0.0,amplitude=.5;
  for(int j=0;j<4;j++){
+   // The remaining weights sum to twice (amplitude - 1/32), with mean 1/2.
+   if(footprint>=.75)return value+amplitude-1.0/32.0;
    value+=amplitude*mix(.5,noise(p),1.0-smoothstep(.25,.75,footprint));
    p=p*2.03+vec3(7.1,3.7,1.3);footprint*=2.03;amplitude*=.5;
  }return value;
 }
 float disk(vec3 p,float footprint){
- float r=length(p.xz),a=atan(p.z,p.x);
+ float r=length(p.xz);
+ if(r<=.73||r>=3.05)return 0.0;
+ float a=atan(p.z,p.x);
  float orbit=a-time*.28/pow(max(r,.75),1.5);
  vec2 flow=vec2(cos(orbit),sin(orbit));
  float pixel=max(.0015,footprint);
@@ -23,9 +31,9 @@ float disk(vec3 p,float footprint){
  // Anisotropic noise draws irregular filaments, never evenly spaced rings.
  float warped=r+.13*(eddies-.45)+.035*sin(orbit*3.0+r*2.0);
  float stream=diskNoise(vec3(warped*18.0+eddies*1.8,flow*5.8+time*.025),pixel*18.0);
- float fine=mix(.5,noise(vec3(warped*63.0+eddies*2.0,flow*9.0+time*.05)),1.0-smoothstep(.25,.75,pixel*63.0));
+ float fine=filteredNoise(vec3(warped*63.0+eddies*2.0,flow*9.0+time*.05),pixel*63.0);
  float knots=diskNoise(vec3(flow*r*8.5+eddies*.7,time*.06),pixel*8.5);
- float threads=mix(.5,noise(vec3(warped*83.0+stream*2.8,flow*17.0+time*.035)),1.0-smoothstep(.25,.75,pixel*83.0));
+ float threads=filteredNoise(vec3(warped*83.0+stream*2.8,flow*17.0+time*.035),pixel*83.0);
  float fade=smoothstep(.73,.91,r)*(1.0-smoothstep(2.50+eddies*.15,3.05,r));
  float heat=pow(.85/max(r,.75),1.05);
  return fade*heat*(.09+.32*eddies+.86*smoothstep(.25,.73,stream)+.19*fine+.09*threads)*(.74+.52*knots);

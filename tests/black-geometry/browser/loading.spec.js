@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 test('graphics warmup uploads every scene in a small buffer and restores full resolution before reveal', async ({ page }) => {
+  const posters = [];
+  page.on('request', request => {
+    if (request.url().includes('/generated/sculpture-')) posters.push(request.url());
+  });
   await page.addInitScript(() => {
     const buffers = [], originals = new Map();
     for (const method of ['drawArrays', 'drawElements']) {
@@ -61,6 +65,13 @@ test('graphics warmup uploads every scene in a small buffer and restores full re
     return changes;
   });
   expect(repeatedAttributes).toEqual([]);
+  expect(posters).toEqual([]);
+
+  // Losing WebGL after a successful launch should fetch only the active artwork.
+  await page.locator('.world canvas').dispatchEvent('webglcontextlost');
+  await expect(page.locator('body')).toHaveAttribute('data-experience-state', 'fallback');
+  await expect.poll(() => page.locator('#sculpture-poster').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  expect(posters.map(url => new URL(url).pathname)).toEqual([`/assets/black-geometry/generated/sculpture-${target}.svg`]);
 });
 
 for (const [port, width, height] of [[8000, 1440, 900], [8001, 390, 844]]) {
@@ -141,6 +152,7 @@ test('a failed entry module releases the loading screen', async ({ page }) => {
   await page.route('**/generated/main.js*', route => route.abort());
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-boot', 'fallback');
+  await expect.poll(() => page.locator('#sculpture-poster').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole('status')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Mihir Rao', exact: true })).toBeVisible();
 });
@@ -168,6 +180,8 @@ test('visitors without JavaScript see the static page without a loader', async (
   try {
     const page = await context.newPage();
     await page.goto('http://127.0.0.1:8000/');
+    await expect(page.locator('.world img[src]')).toBeVisible();
+    expect(await page.locator('.world img[src]').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByRole('status')).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Mihir Rao', exact: true })).toBeVisible();
   } finally { await context.close(); }

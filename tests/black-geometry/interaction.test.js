@@ -52,6 +52,7 @@ test("drag captures the pointer, rotates directly and settles after release", ()
   assert.equal(element.ownerDocument.activeElement, element);
   send("pointermove", { clientX: 240, clientY: 230, timeStamp: 30 });
   const held = control.snapshot();
+  assert.equal(control.isMoving(), true);
   const surface = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion(...held.orientation));
   assert.ok(surface.x > 0 && surface.y < 0, 'Right/down drag moves the visible surface right/down');
   assert.ok(Math.abs(-surface.y / surface.x - 30 / 40) < 1e-12, 'A diagonal gesture preserves its screen direction');
@@ -60,12 +61,14 @@ test("drag captures the pointer, rotates directly and settles after release", ()
   assert.deepEqual(control.snapshot().orientation, held.orientation);
   send("pointerup", { timeStamp: 35 });
   assert.equal(element.hasPointerCapture(1), false);
+  assert.equal(control.isMoving(), true);
   control.step(0.1);
   const released = control.snapshot();
   assert.ok(released.rotation[1] > held.rotation[1]);
   assert.ok(released.velocity[1] < held.velocity[1]);
   for (let i = 0; i < 300; i++) control.step(1 / 60);
   assert.deepEqual(control.snapshot().velocity, [0, 0]);
+  assert.equal(control.isMoving(), false);
 });
 
 test("inertial integration is independent of display refresh rate", () => {

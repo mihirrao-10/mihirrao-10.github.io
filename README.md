@@ -119,14 +119,18 @@ image derivative and content hash; Pillow is an authoring dependency.
 
 Static posters embed 1600 × 1200 deterministic software-rendered PNGs in SVG
 wrappers, using the same geometry, surface fields, and black-hole ray model.
-Their shading approximates the live rendering. Each visit has its own orbit and
-drag state; reversal preserves a still-visible identity's state.
+Their shading approximates the live rendering. Successful WebGL visits skip
+poster downloads. A graphics failure loads the assigned poster, while a missing
+entry script or disabled JavaScript uses the introductory poster. Each visit
+has its own orbit and drag state. Reversing a transition preserves the state
+of every visible scene.
 
 An initial beige loading screen shows black text with three dots that bounce in
 sequence. It fades away after fonts, procedural scenes, shaders,
 uploaded GPU buffers, warm-up draws, a GPU fence, and the first live frame are
 ready. The graphics chunk is preloaded with the document, and graphics/font
-preparation runs concurrently. All seven scenes compile with visible roots and warm their complete geometry,
+preparation runs concurrently. Shader compilation overlaps particle generation.
+All seven scenes warm their complete geometry,
 textures, and shaders in a small hidden multisampled buffer. The same render
 path restores display resolution for the assigned initial scene and a GPU
 fence. A second fence completes the first live frame before the loader fades.
@@ -154,7 +158,9 @@ arrow-key hint stays visible through tab clicks and disappears after the first
 keyboard page change until the next reload. Swipes do not change pages. If enlarged text
 exceeds the available height, overflow stays within the selected panel.
 Mouse, pen, and single-finger drags rotate the artwork freely in every direction
-with inertia; pinch zoom remains available. Focused arrow keys rotate; Home resets.
+with inertia. Pinch zoom remains available. Drags, inertia and dissolves follow
+the display refresh rate. The background orbit is capped at 60 fps.
+With the artwork focused, arrow keys rotate it and Home resets it.
 Artwork and fallback posters are strictly grayscale; the beige page and neutral text remain.
 
 For local diagnostics, append `?bg-debug`. The read-only

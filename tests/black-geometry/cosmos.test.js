@@ -22,6 +22,14 @@ for (const name of COSMIC_TARGETS) {
       for (const attribute of Object.values(object.geometry.attributes)) assert.ok(attribute.array.every(Number.isFinite));
       if (object.isMesh) triangles += (object.geometry.index?.count || object.geometry.attributes.position.count) / 3;
       if (object.isPoints) particles += object.geometry.attributes.position.count;
+      if (object.userData.posterKind === 'stars' && ['education', 'experience', 'projects'].includes(name)
+          && object.userData.role !== 'quasar-jets') {
+        const { orbitCenter, orbitAxis } = object.geometry.attributes;
+        assert.equal(orbitCenter, undefined, 'Shared origins need no per-star buffer');
+        assert.equal(orbitAxis, undefined, 'Shared axes need no per-star buffer');
+        assert.deepEqual(object.material.defaultAttributeValues.orbitCenter, [0, 0, 0]);
+        assert.deepEqual(object.material.defaultAttributeValues.orbitAxis, [0, 1, 0]);
+      }
       assert.equal(object.material.transparent, true);
       assert.equal(object.material.depthWrite, !!object.material.userData.bodyDepth, 'Only coherent planetary surfaces write depth');
 
@@ -157,9 +165,11 @@ test('the galaxy cluster contains distinct galaxy populations across depth withi
     particles += object.geometry.attributes.position.count;
     const a = object.geometry.attributes;
     for (let i = 0; i < a.position.count; i += 997) {
-      const center = new THREE.Vector3().fromBufferAttribute(a.orbitCenter, i);
+      const vector = name => a[name] ? new THREE.Vector3().fromBufferAttribute(a[name], i)
+        : new THREE.Vector3().fromArray(object.material.defaultAttributeValues[name]);
+      const center = vector('orbitCenter');
       const local = new THREE.Vector3().fromBufferAttribute(a.position, i).sub(center);
-      const axis = new THREE.Vector3().fromBufferAttribute(a.orbitAxis, i);
+      const axis = vector('orbitAxis');
       for (const time of [0, .01, 10, 1000]) {
         scene.update(time);
         const position = local.clone().applyAxisAngle(axis, time * a.rate.getX(i)).add(center).applyMatrix4(object.matrixWorld);

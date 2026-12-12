@@ -10,16 +10,21 @@ function stars(scene, parent, count, seed, sample, soft = 0) {
   const rng = random(seed), data = {
     position: new Float32Array(count * 3), starSize: new Float32Array(count),
     strength: new Float32Array(count), phase: new Float32Array(count), rate: new Float32Array(count),
-    orbitCenter: new Float32Array(count * 3), orbitAxis: new Float32Array(count * 3),
   };
   for (let i = 0; i < count; i++) {
     const p = sample(rng, i), offset = i * 3;
     data.position.set(p.position, offset);data.starSize[i] = p.size ?? .5 + rng();
     data.strength[i] = p.strength ?? .2 + rng() * .4;data.phase[i] = rng() * TAU;
     data.rate[i] = p.rate ?? 0;
-    if (p.center) data.orbitCenter.set(p.center, offset);
-    if (p.axis) data.orbitAxis.set(p.axis, offset);
-    else data.orbitAxis[offset + 1] = 1;
+    if (p.center) {
+      data.orbitCenter ??= new Float32Array(count * 3);
+      data.orbitCenter.set(p.center, offset);
+    }
+    if (p.axis && !data.orbitAxis) {
+      data.orbitAxis = new Float32Array(count * 3);
+      for (let j = 1; j < offset; j += 3) data.orbitAxis[j] = 1;
+    }
+    if (data.orbitAxis) data.orbitAxis.set(p.axis ?? [0, 1, 0], offset);
   }
   const geometry = new THREE.BufferGeometry();
   for (const [name, values] of Object.entries(data)) geometry.setAttribute(name, new THREE.BufferAttribute(values, ['position', 'orbitCenter', 'orbitAxis'].includes(name) ? 3 : 1));

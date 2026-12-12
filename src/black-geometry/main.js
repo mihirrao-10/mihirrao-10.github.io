@@ -66,7 +66,7 @@ function updateScene() {
     body.dataset.sculpture = state.target;
   }
   // Load a poster only while it is serving as the artwork.
-  if (lastPoster !== state.target && (motion !== 'full' || !world || failed)) {
+  if (lastPoster !== state.target && (motion !== 'full' || failed)) {
     lastPoster = state.target;
     const version = posterVersions[state.target];
     poster.src = `assets/black-geometry/generated/sculpture-${state.target}.svg${version ? `?v=${version}` : ''}`;
@@ -101,13 +101,16 @@ function fail(error) {
 function draw(now) {
   frame = 0;
   if (disposed || !active || document.hidden || motion !== 'full' || !world || failed || presentationPending) return;
-  if (layoutDirty) measure();
   const elapsed = lastFrame ? now - lastFrame : 0;
-  if (lastFrame && elapsed < 1000 / QUALITY.high.fps - 2) {
+  // Follow high-refresh displays during a drag, coast or dissolve. Keep the
+  // quieter background orbit capped to avoid paying for extra idle frames.
+  const moving = interaction.isMoving() || transition.from !== transition.to || transition.origin;
+  if (lastFrame && !moving && !layoutDirty && elapsed < 1000 / QUALITY.high.fps - 2) {
     frame = requestAnimationFrame(draw);
     return;
   }
-  const delta = Math.min(elapsed / 1000, 0.05);
+  if (layoutDirty) measure();
+  const delta = Math.min(Math.max(0, elapsed) / 1000, 0.05);
   lastFrame = now;
   time += delta;
   updateScene();

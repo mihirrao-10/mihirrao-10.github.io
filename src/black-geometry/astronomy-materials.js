@@ -144,7 +144,8 @@ void main(){vec3 p=position-orbitCenter;float a=time*rate;
 p=p*cos(a)+cross(orbitAxis,p)*sin(a)+orbitAxis*dot(orbitAxis,p)*(1.0-cos(a))+orbitCenter;
 vec4 v=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*v;
 float natural=starSize*viewportHeight/765.0*12.0/max(1.0,-v.z);
-gl_PointSize=clamp(natural,.65*pixelRatio,mix(9.0,45.0,soft)*pixelRatio);
+// Spread subpixel cores over neighboring samples to limit sparkle in motion.
+gl_PointSize=clamp(natural,2.1,mix(9.0,45.0,soft)*pixelRatio);
 // Preserve integrated coverage when subpixel stars meet the raster size floor.
 alpha=strength*min(1.0,natural*natural/(gl_PointSize*gl_PointSize))*(.96+.04*sin(time*.35+phase));}`;
 const POINT_FRAGMENT=`
@@ -158,16 +159,27 @@ if(disc*alpha*presence<.001)discard;gl_FragColor=vec4(vec3(.015),disc*alpha*pres
 export function pointMaterial(scene,soft=0) {
   const material=new THREE.ShaderMaterial({vertexShader:POINT_VERTEX,fragmentShader:POINT_FRAGMENT,
     transparent:true,depthWrite:false,depthTest:true,uniforms:{...scene.uniforms,soft:{value:soft},viewportHeight:{value:765}}});
+  // Most disks rotate about a single axis through the origin.
+  material.defaultAttributeValues.orbitCenter = [0, 0, 0];
+  material.defaultAttributeValues.orbitAxis = [0, 1, 0];
   scene.materials.add(material);return material;
 }
 export function random(seed){let s=seed>>>0;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};}
 export const gaussian=rng=>Math.sqrt(-2*Math.log(Math.max(1e-9,rng())))*Math.cos(2*Math.PI*rng());
 
-// Matching nonperiodic noise for the software-rendered fallback.
-export function valueNoise(x,y,z){
-  const fract=n=>n-Math.floor(n),mix=(a,b,t)=>a+(b-a)*t;
-  const hash=(x,y,z)=>{x=fract(x*.3183099+.13)*17;y=fract(y*.3183099+.27)*17;z=fract(z*.3183099+.41)*17;return fract(x*y*z*(x+y+z));};
-  const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);
-  let fx=fract(x),fy=fract(y),fz=fract(z);fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);
-  return mix(mix(mix(hash(ix,iy,iz),hash(ix+1,iy,iz),fx),mix(hash(ix,iy+1,iz),hash(ix+1,iy+1,iz),fx),fy),mix(mix(hash(ix,iy,iz+1),hash(ix+1,iy,iz+1),fx),mix(hash(ix,iy+1,iz+1),hash(ix+1,iy+1,iz+1),fx),fy),fz);
+// Match the shader hash, sharing the six axis values across the eight corners.
+const fract = n => n - Math.floor(n);
+const lattice = (n, offset) => fract(n * .3183099 + offset) * 17;
+const hash = (x, y, z) => fract(x * y * z * (x + y + z));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+export function valueNoise(x, y, z) {
+  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+  const x0 = lattice(ix, .13), x1 = lattice(ix + 1, .13);
+  const y0 = lattice(iy, .27), y1 = lattice(iy + 1, .27);
+  const z0 = lattice(iz, .41), z1 = lattice(iz + 1, .41);
+  const fx = smooth(x - ix), fy = smooth(y - iy), fz = smooth(z - iz);
+  return mix(
+    mix(mix(hash(x0,y0,z0), hash(x1,y0,z0), fx), mix(hash(x0,y1,z0), hash(x1,y1,z0), fx), fy),
+    mix(mix(hash(x0,y0,z1), hash(x1,y0,z1), fx), mix(hash(x0,y1,z1), hash(x1,y1,z1), fx), fy), fz);
 }

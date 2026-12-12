@@ -32,7 +32,7 @@ function jetMaterial(scene) {
           side*(.12+u*3.2),sin(a)*width*shell+.020*sin(u*10.0+2.0)*u);
         vec4 view=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*view;
         float natural=starSize*viewportHeight/765.0*12.0/max(1.0,-view.z);
-        gl_PointSize=clamp(natural,.65*pixelRatio,8.0*pixelRatio);
+        gl_PointSize=clamp(natural,2.1,8.0*pixelRatio);
         float fade=smoothstep(.0,.025,u)*(1.0-smoothstep(.88,1.0,u));
         float shocks=.64+.36*pow(.5+.5*cos(u*40.0-time*.7),4.0);
         alpha=density*fade*shocks*min(1.0,natural*natural/(gl_PointSize*gl_PointSize));
@@ -53,14 +53,13 @@ function cloudAttributes(count) {
   return {
     position: new Float32Array(count * 3), starSize: new Float32Array(count),
     strength: new Float32Array(count), phase: new Float32Array(count), rate: new Float32Array(count),
-    orbitCenter: new Float32Array(count * 3), orbitAxis: new Float32Array(count * 3),
   };
 }
 
 function addCloud(scene, parent, attributes, role, softness) {
   const geometry = new THREE.BufferGeometry();
   for (const [name, data] of Object.entries(attributes)) {
-    geometry.setAttribute(name, new THREE.BufferAttribute(data, ['position', 'orbitCenter', 'orbitAxis'].includes(name) ? 3 : 1));
+    geometry.setAttribute(name, new THREE.BufferAttribute(data, name === 'position' ? 3 : 1));
   }
   const cloud = new THREE.Points(geometry, pointMaterial(scene, softness));
   const viewport = new THREE.Vector2();
@@ -87,7 +86,6 @@ function accretionDisk(scene, parent) {
     const thickness = (.018 + .055 * r) * clamp(gaussian(rng), -2.5, 2.5)
       + .045 * r * Math.sin(a * 3 + r * 2);
     attributes.position.set([x, thickness, z], i * 3);
-    attributes.orbitAxis[i * 3 + 1] = 1;
     attributes.starSize[i] = .65 + rng() ** 2 * 1.75;
     const edge = 1 - THREE.MathUtils.smoothstep(r, 1.55, 2.23);
     attributes.strength[i] = (.36 + rng() * .40) * (.3 + .9 * cloud)
@@ -117,7 +115,6 @@ function surroundingFilaments(scene, parent) {
       + .17 * Math.sin(u * 9 + ribbon.phase) * u
       + clamp(gaussian(rng), -2.5, 2.5) * (diffuse ? .14 : .025);
     attributes.position.set([(r + spread) * Math.cos(a), height, (r + spread) * Math.sin(a)], i * 3);
-    attributes.orbitAxis[i * 3 + 1] = 1;
     attributes.starSize[i] = diffuse ? 2 + rng() * 3.8 : .65 + rng() * 1.5;
     const edge = THREE.MathUtils.smoothstep(u, 0, .08) * (1 - THREE.MathUtils.smoothstep(u, .72, 1));
     const knots = .45 + .55 * (.5 + .5 * Math.sin(u * 17 + ribbon.phase)) ** 2;
@@ -137,7 +134,6 @@ function turbulentEnvelope(scene, parent) {
     const height = .24 * Math.sin(a * 2 + r * 2) + (warp - .5) * .65
       + clamp(gaussian(rng), -2.5, 2.5) * .18;
     attributes.position.set([x, height, z], i * 3);
-    attributes.orbitAxis[i * 3 + 1] = 1;
     attributes.starSize[i] = 3 + rng() * 5;
     const cloud = valueNoise(x * 3 + warp * 2, z * 3 - warp, height * 3);
     const edge = 1 - THREE.MathUtils.smoothstep(r, 1.8, 3.05);
