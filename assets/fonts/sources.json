@@ -97,5 +97,11 @@
       "source": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Vr02F12Xkf5whdwKf11l0p76Mi93T_dE.woff2",
       "bytes": 28448
     }
-  ]
+  ],
+  "smallCaps": {
+    "file": "stix-two-text-regular-df7466d8cd44.otf",
+    "sha256": "df7466d8cd44a4e376d14f28af7aff5e25d77f475aa2164988360db07db96966",
+    "source": "TeX Live 2025, stix2-otf/STIXTwoText-Regular.otf, version 2.12 b168",
+    "bytes": 292268
+  }
 }

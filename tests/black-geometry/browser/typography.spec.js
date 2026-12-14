@@ -29,6 +29,17 @@ test('text sizes match across desktop, tablet and phone layouts', async ({ page 
   const roles = '.site-index, .hero-name, .hero-title, .hero-links, .entry-title, .entry-summary p, .entry-detail, .entry-dates, .course-list, .note-link, .coming-soon';
   const sizes = () => page.locator(roles).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fontSize));
   const desktop = await sizes();
+  const typography = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const text = [...document.querySelectorAll('body *')].filter(element =>
+      !element.matches('script, style, noscript') &&
+      [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()));
+    return {
+      loaded: [...document.fonts].some(face => face.family.includes('STIX Two Full') && face.status === 'loaded'),
+      caps: [...new Set(text.map(element => getComputedStyle(element).fontVariantCaps))],
+    };
+  });
+  expect(typography).toEqual({ loaded: true, caps: ['small-caps'] });
   for (const [width, height] of [[768, 1024], [390, 844], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     expect(await sizes()).toEqual(desktop);

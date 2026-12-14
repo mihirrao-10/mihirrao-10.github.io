@@ -25,7 +25,10 @@ test('local STIX fonts retain their licensed original bytes and resolve from pub
     assert.ok(entry.file.includes(entry.sha256.slice(0, 12)));
     assert.equal(bytes.toString('ascii', 0, 4), 'wOF2');
   }
-  const normalLatin = manifest.files.find(entry => entry.style === 'normal' && entry.subset === 'latin');
-  assert.match(html, new RegExp(`<link rel="preload" href="assets/fonts/${normalLatin.file}" as="font" type="font/woff2" crossorigin`),
-    'The active font should start downloading with the document');
+  const { file, sha256 } = manifest.smallCaps;
+  const font = await fs.readFile(new URL('assets/fonts/' + file, root));
+  assert.equal(createHash('sha256').update(font).digest('hex'), sha256);
+  assert.ok(font.includes('smcp'));
+  assert.ok(css.includes('../../fonts/' + file));
+  assert.ok(html.includes('rel="preload" href="assets/fonts/' + file + '" as="font" type="font/otf" crossorigin'));
 });

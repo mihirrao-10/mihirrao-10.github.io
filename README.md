@@ -76,9 +76,8 @@ pushes require their own separate approvals.
 
 ## Runtime constraints
 
-The original STIX Two Text v18 variable WOFF2 files are served locally. The
-normal Latin subset is preloaded; other Unicode subsets and italic styles load
-only when needed. `assets/fonts/sources.json` records their original URLs and
+The local STIX Two Text Regular OpenType file is preloaded for its native
+small caps. The original v18 WOFF2 subsets remain available as fallbacks. `assets/fonts/sources.json` records their original URLs and
 SHA-256 hashes, and `assets/fonts/OFL.txt` retains the license. No external font
 service is needed to display the page.
 
