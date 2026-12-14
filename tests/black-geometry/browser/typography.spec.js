@@ -7,7 +7,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
     await page.goto('/');
     await expect(page.locator('.site-loader')).toBeHidden();
     for (const [selector, size, color, caps = 'normal'] of [
-      ['.hero-name', '21px', 'rgb(32, 31, 29)', 'all-small-caps'],
+      ['.hero-name', '30px', 'rgb(32, 31, 29)', 'all-small-caps'],
       ['.hero-title', '17px', 'rgb(77, 75, 71)', 'all-small-caps'],
       ['.entry-title, .entry-title a, .note-link', '21px', 'rgb(32, 31, 29)'],
       ['.hero-interests h2, .entry-summary > p, .course-list li', '17px', 'rgb(77, 75, 71)'],

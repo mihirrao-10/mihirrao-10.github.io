@@ -192,6 +192,7 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 }
 .hero-name, .entry-title, .hero-interests h2, .coming-soon { margin: 0; }
 .hero-name, .hero-title { font-variant-caps: all-small-caps; }
+.hero-name { font-size: calc(2 * var(--body-size)); }
 .hero-title { margin: .2rem 0 0; }
 .hero-interests { margin-top: 1.7rem; }
 .hero-interests ul, .course-list { list-style: none; margin: .5rem 0 0; padding: 0; }
