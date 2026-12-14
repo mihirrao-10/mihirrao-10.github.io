@@ -176,13 +176,19 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
   max-height: calc(100dvh - var(--reading-top) - 1.5rem); margin: 0; padding: 0; z-index: 2;
   overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; text-align: left;
 }
-.hero-name { margin: 0; font-size: 1.9rem; line-height: 1.2; font-weight: 415; letter-spacing: -.018em; }
-.hero-title { margin: 1.6rem 0 0; font-size: 1rem; }
-.hero-links { display: flex; gap: 1.35rem; margin-top: 1.8rem; font-size: .9rem; color: var(--muted); }
-.hero-links a { padding: .3rem 0; }
+.hero-name { margin: 0; font-size: 2.65rem; line-height: 1.1; font-weight: 450; letter-spacing: -.025em; }
+.hero-title { margin: .2rem 0 0; font-size: 1.12rem; font-style: italic; color: var(--muted); }
+.hero-interests { width: fit-content; margin-top: 1.7rem; }
+.hero-interests h2 {
+  display: flex; align-items: center; gap: .8rem; margin: 0;
+  color: var(--muted); font-size: .68rem; font-weight: 550; letter-spacing: .13em; text-transform: uppercase;
+}
+.hero-interests h2::after { content: ""; flex: 1; border-top: 1px solid #cecac1; }
+.hero-interests ul { list-style: none; margin: .5rem 0 0; padding: 0; font-size: 1rem; line-height: 1.65; }
+.hero-links { display: flex; gap: 1.35rem; margin-top: 1.35rem; font-size: .9rem; color: var(--muted); }
+.hero-links a { padding: .3rem 0; text-decoration: underline; text-decoration-color: #bbb6ac; text-underline-offset: .22em; }
+.hero-links a:hover { text-decoration-color: currentColor; }
 .section-heading { margin: 0 0 .5rem; color: var(--muted); font-size: var(--subtitle-size); font-weight: 400; }
-.section-description { margin: 0 0 1.7rem; color: var(--muted); font-size: var(--body-size); line-height: var(--body-leading); }
-.hero .section-description { margin: .9rem 0 0; }
 @media (min-width: 800px) {
   .hero { width: min(38rem, calc(100vw - var(--content-left) - 1.25rem)); }
 }
@@ -243,10 +249,11 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
   :root { --body-size: .82rem; --meta-size: .71rem; --content-left: 1.25rem; --reading-top: max(7rem, 16vh); --reading-width: calc(100vw - 2.5rem); }
   html { font-size: 16px; }
   .site-index { top: max(1rem, env(safe-area-inset-top)); right: 1.25rem; flex-wrap: wrap; gap: 0 1rem; font-size: .72rem; }
-  .hero-name { font-size: 1.8rem; }
-  .hero-title { margin-top: 1.3rem; }
+  .hero-name { font-size: 2.3rem; }
+  .hero-title { font-size: 1.05rem; }
+  .hero-interests { margin-top: 1.35rem; }
+  .hero-interests ul { font-size: min(.96rem, 4.6vw); }
   .hero-links { margin-top: 1.2rem; }
-  .section-description { margin-bottom: 1rem; }
   .scene-page { max-height: calc(66dvh - var(--reading-top) - .5rem); }
   #notes { max-height: calc(66dvh - var(--reading-top) - 2.5rem); }
   .notes-scroll-hint { top: calc(66dvh - 2rem); }
@@ -261,10 +268,12 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 }
 @media (max-width: 799px) and (max-height: 650px) {
   :root { --title-size: .96rem; --subtitle-size: .84rem; --body-size: .78rem; --meta-size: .63rem; --title-leading: 1.3; --body-leading: 1.45; --reading-top: 6.5rem; }
+  .hero-name { font-size: 2rem; }
+  .hero-interests, .hero-links { margin-top: .85rem; }
+  .hero-interests ul { margin-top: .3rem; line-height: 1.5; }
   .world { height: 30vh; bottom: .5rem; }
   body[data-page="projects"] .world { height: 20vh; }
   body[data-page="projects"] .scene-page { max-height: calc(78dvh - var(--reading-top) - 1rem); }
-  .section-description { margin-bottom: .8rem; }
   body[data-page="teaching"] .world { height: 22vh; }
   body[data-page="teaching"] .scene-page { max-height: calc(76dvh - var(--reading-top) - .5rem); }
   #teaching .entry + .entry { margin-top: .85rem; }
