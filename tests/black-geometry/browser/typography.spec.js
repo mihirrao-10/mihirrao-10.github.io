@@ -31,15 +31,15 @@ test('text sizes match across desktop, tablet and phone layouts', async ({ page 
   const desktop = await sizes();
   const typography = await page.evaluate(async () => {
     await document.fonts.ready;
-    const text = [...document.querySelectorAll('body *')].filter(element =>
-      !element.matches('script, style, noscript') &&
-      [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()));
+    const caps = selector => [...new Set([...document.querySelectorAll(selector)].map(el => getComputedStyle(el).fontVariantCaps))];
     return {
       loaded: [...document.fonts].some(face => face.family.includes('STIX Two Full') && face.status === 'loaded'),
-      caps: [...new Set(text.map(element => getComputedStyle(element).fontVariantCaps))],
+      headings: caps('.hero-name, .site-index a, .hero-interests h2, #education h3, #experience h3 a, #teaching h3'),
+      details: caps('.hero-title, .hero-interests li, .hero-links a, .entry p, .entry time, .course-list li, .course-list span, #personal-projects h3 a, .note-link, .note-byline a'),
+      divider: getComputedStyle(document.querySelector('.hero-interests h2'), '::after').content,
     };
   });
-  expect(typography).toEqual({ loaded: true, caps: ['all-small-caps'] });
+  expect(typography).toEqual({ loaded: true, headings: ['all-small-caps'], details: ['normal'], divider: 'none' });
   for (const [width, height] of [[768, 1024], [390, 844], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     expect(await sizes()).toEqual(desktop);
