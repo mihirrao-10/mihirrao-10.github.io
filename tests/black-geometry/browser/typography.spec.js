@@ -6,16 +6,18 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
     await page.route('**/generated/world-*.js', route => route.abort());
     await page.goto('/');
     await expect(page.locator('.site-loader')).toBeHidden();
-    for (const [selector, size, color] of [
-      ['.hero-name, .entry-title, .entry-title a, .note-link', '21px', 'rgb(32, 31, 29)'],
-      ['.hero-title, .hero-interests h2, .entry-summary > p, .course-list li', '17px', 'rgb(77, 75, 71)'],
+    for (const [selector, size, color, caps = 'normal'] of [
+      ['.hero-name', '21px', 'rgb(32, 31, 29)', 'all-small-caps'],
+      ['.hero-title', '17px', 'rgb(77, 75, 71)', 'all-small-caps'],
+      ['.entry-title, .entry-title a, .note-link', '21px', 'rgb(32, 31, 29)'],
+      ['.hero-interests h2, .entry-summary > p, .course-list li', '17px', 'rgb(77, 75, 71)'],
       ['.site-index a, .hero-links a, .hero-interests li, .entry-detail, .entry-dates, .entry-location, .course-list span, .note-byline, .coming-soon, .navigation-hint, .notes-scroll-hint, .rotation-hint', '15px', 'rgb(109, 106, 100)'],
     ]) {
       const styles = await page.locator(selector).evaluateAll(elements => elements.map(element => {
         const { fontSize, color, fontVariantCaps } = getComputedStyle(element);
         return [fontSize, color, fontVariantCaps].join(' ');
       }));
-      expect([...new Set(styles)], selector).toEqual([size + ' ' + color + ' normal']);
+      expect([...new Set(styles)], selector).toEqual([size + ' ' + color + ' ' + caps]);
     }
     const lefts = [];
     for (const id of ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes']) {
