@@ -224,10 +224,12 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 @container (width < 22rem) {
   .degree-separator { display: block; height: 0; overflow: hidden; }
 }
-.course-list span { display: block; }
-@container (min-width: 31rem) {
-  .course-list li { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-  .course-list span { white-space: nowrap; }
+.course-list span { white-space: nowrap; }
+.course-list li > div { text-wrap: balance; }
+.course-list li > span { display: block; }
+.course-list li + li { margin-top: .3rem; }
+@container (min-width: 30rem) {
+  .course-list li { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
 }
 .entry .entry-fields { margin-top: .6rem; }
 .world {
@@ -281,6 +283,7 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
   .entry-location::before { content: "·"; margin: 0 .4rem; }
   .entry p, .entry-meta .entry-location { margin-top: 0; }
   .course-list { margin-top: .15rem; }
+  .course-list li, .course-list span { line-height: 1.22; }
   .world { top: auto; bottom: .5rem; left: 5%; right: 5%; height: 33vh; }
   .rotation-hint { display: none; }
 }
@@ -290,7 +293,8 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 @media (max-width: 360px) {
   :root { --content-left: .8rem; --reading-width: calc(100vw - 1.6rem); }
   .site-index { right: var(--content-left); }
-  .course-list li, .course-list span { line-height: 1.25; }
+  .course-list li, .course-list span { line-height: 1.15; }
+  .course-list li + li { margin-top: .1rem; }
 }
 @media (max-height: 650px) {
   .hero-title { margin-top: 0; }
@@ -310,7 +314,9 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
   body[data-page="teaching"] .scene-page { max-height: calc(83dvh - var(--reading-top) - .5rem); }
 }
 @media (max-height: 460px) {
-  .course-list span { display: inline-block; }
+  .course-list li > div { display: inline; }
+  .course-list li > span { display: inline; }
+  .course-list li > span::before { content: "· "; }
   :root { --reading-top: 5rem; --reading-width: 47vw; }
   .site-index { top: .7rem; right: 1rem; flex-wrap: wrap; gap: 0 .7rem; }
   .site-index a { padding: .15rem 0; }
