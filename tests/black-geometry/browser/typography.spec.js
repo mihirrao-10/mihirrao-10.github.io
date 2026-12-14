@@ -21,3 +21,19 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
     expect(new Set(lefts).size).toBe(1);
   });
 }
+
+test('text sizes match across desktop, tablet and phone layouts', async ({ page }) => {
+  await page.route('**/generated/world-*.js', route => route.abort());
+  await page.goto('/');
+  await expect(page.locator('.site-loader')).toBeHidden();
+  const roles = '.site-index, .hero-name, .hero-title, .hero-links, .entry-title, .entry-summary p, .entry-detail, .entry-dates, .course-list, .note-link, .coming-soon';
+  const sizes = () => page.locator(roles).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fontSize));
+  const desktop = await sizes();
+  for (const [width, height] of [[768, 1024], [390, 844], [320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    expect(await sizes()).toEqual(desktop);
+    const nav = await page.locator('.site-index').boundingBox();
+    const intro = await page.locator('.hero').boundingBox();
+    expect(nav.y + nav.height).toBeLessThanOrEqual(intro.y);
+  }
+});
