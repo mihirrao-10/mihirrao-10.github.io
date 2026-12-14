@@ -80,8 +80,8 @@ test('education and employment use separate month ranges and the requested teams
   const doc = await document();
   const dates = all(doc, node => hasClass(node, 'entry-dates'));
   assert.deepEqual(dates.map(node => normalize(text(node))), [
-    'Sept 2025 - Dec 2026', 'Sept 2020 - Jun 2025',
-    'Jun 2026 - Sept 2026', 'Apr 2024 - Sept 2024',
+    'Sept 2025 – Dec 2026', 'Sept 2020 – Jun 2025',
+    'Jun 2026 – Sept 2026', 'Apr 2024 – Sept 2024',
   ]);
   for (const date of dates) assert.equal(all(date, node => node.tagName === 'time').length, 2);
   assert.equal(all(doc, node => hasClass(node, 'hero-description')).length, 0);
