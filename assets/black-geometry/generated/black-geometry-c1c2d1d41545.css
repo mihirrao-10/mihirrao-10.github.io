@@ -121,8 +121,8 @@
   --heading: #201f1d;
   --subheading: #4d4b47;
   --body: #6d6a64;
-  --heading-size: 1.3125rem;
-  --subheading-size: 1.0625rem;
+  --heading-size: 1.25rem;
+  --subheading-size: 1.09375rem;
   --body-size: .9375rem;
   --content-left: clamp(2rem, 10vw, 11rem);
   --reading-top: 27vh;
@@ -192,8 +192,8 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 }
 .hero-name, .entry-title, .hero-interests h2, .coming-soon { margin: 0; }
 .hero-name, .hero-title { font-variant-caps: all-small-caps; }
-.hero-name { font-size: calc(2 * var(--body-size)); }
-.hero-title { margin: .2rem 0 0; }
+.hero-name { font-size: 2.5rem; }
+.hero-title { margin: .2rem 0 0; font-size: var(--heading-size); }
 .hero-interests { margin-top: 1.7rem; }
 .hero-interests ul, .course-list { list-style: none; margin: .5rem 0 0; padding: 0; }
 .hero-interests li + li { margin-top: .2rem; }
@@ -274,6 +274,7 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 @media (max-width: 360px) {
   :root { --content-left: .8rem; --reading-width: calc(100vw - 1.6rem); }
   .site-index { right: var(--content-left); }
+  .course-list li, .course-list span { line-height: 1.25; }
   .course-list span { margin-left: .15rem; }
 }
 @media (max-height: 650px) {
