@@ -39,7 +39,7 @@ test('text sizes match across desktop, tablet and phone layouts', async ({ page 
       caps: [...new Set(text.map(element => getComputedStyle(element).fontVariantCaps))],
     };
   });
-  expect(typography).toEqual({ loaded: true, caps: ['small-caps'] });
+  expect(typography).toEqual({ loaded: true, caps: ['all-small-caps'] });
   for (const [width, height] of [[768, 1024], [390, 844], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     expect(await sizes()).toEqual(desktop);

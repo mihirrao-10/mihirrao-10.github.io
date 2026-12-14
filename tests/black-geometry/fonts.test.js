@@ -29,6 +29,7 @@ test('local STIX fonts retain their licensed original bytes and resolve from pub
   const font = await fs.readFile(new URL('assets/fonts/' + file, root));
   assert.equal(createHash('sha256').update(font).digest('hex'), sha256);
   assert.ok(font.includes('smcp'));
+  assert.ok(font.includes('c2sc'));
   assert.ok(css.includes('../../fonts/' + file));
   assert.ok(html.includes('rel="preload" href="assets/fonts/' + file + '" as="font" type="font/otf" crossorigin'));
 });
