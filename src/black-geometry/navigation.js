@@ -9,13 +9,37 @@ const aliases = {
 export function resolveScene(hash, ids) {
   let id;
   try { id = decodeURIComponent(hash.replace(/^#/, '')); } catch { return 'top'; }
+  if (id.startsWith('blog/')) id = 'blog';
   id = aliases[id] || id || 'top';
   return ids.includes(id) ? id : 'top';
 }
 
+// The article is the single source for its list title, date, and permanent link.
+function createBlogIndex(blog) {
+  const list = blog.querySelector('#blog-index');
+  const back = blog.querySelector('.blog-back');
+  const posts = new Map();
+  const articles = [...blog.querySelectorAll('.blog-post')];
+  const date = article => article.querySelector('time').dateTime;
+  articles.sort((a, b) => date(b).localeCompare(date(a)));
+  for (const article of articles) {
+    const item = document.createElement('li');
+    item.className = 'note';
+    const link = document.createElement('a');
+    link.className = 'note-link';
+    link.href = `#blog/${article.id}`;
+    link.textContent = article.querySelector('h3').textContent;
+    item.append(link, article.querySelector('time').cloneNode(true));
+    list.append(item);
+    posts.set(link.hash, { article, link });
+  }
+  return { list, back, posts };
+}
+
 export function createNavigation({ scenes, onChange, signal }) {
   const ids = scenes.map(scene => scene.id);
-  let current;
+  const { list, back, posts } = createBlogIndex(document.getElementById('blog'));
+  let current, currentPost;
   const hint = document.querySelector('.navigation-hint');
   const readingPanels = scenes.filter(scene => scene.nextElementSibling?.matches('.scroll-hint'));
   const updateScrollHint = () => {
@@ -32,7 +56,16 @@ export function createNavigation({ scenes, onChange, signal }) {
     const selected = scenes.find(scene => scene.id === id);
     const page = id === 'top' ? 'about' : id === 'personal-projects' ? 'projects' : id;
     const previous = current;
+    const post = posts.get(location.hash);
+    const previousPost = currentPost;
     const moveFocus = previous?.contains(document.activeElement);
+    if (post !== previousPost) {
+      if (previousPost) previousPost.article.hidden = true;
+      if (post) post.article.hidden = false;
+      list.hidden = !!post;
+      back.hidden = !post;
+      currentPost = post;
+    }
     current = selected;
     for (const scene of scenes) {
       const active = scene === selected;
@@ -45,10 +78,13 @@ export function createNavigation({ scenes, onChange, signal }) {
       if (link.dataset.page === page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    if (previous !== selected) {
+    if (previous !== selected || post !== previousPost) {
       selected.scrollTop = 0;
-      document.title = page === 'about' ? 'Mihir Rao' : `${selected.querySelector('h2')?.textContent || page} · Mihir Rao`;
-      if (moveFocus) {
+      const title = post?.link.textContent || selected.querySelector('h2')?.textContent || page;
+      document.title = page === 'about' ? 'Mihir Rao' : `${title} · Mihir Rao`;
+      if (previous === selected && !post) {
+        previousPost.link.focus();
+      } else if (moveFocus || previous === selected) {
         if (!selected.hasAttribute('tabindex')) selected.tabIndex = -1;
         selected.focus({ preventScroll: true });
       }
@@ -66,8 +102,8 @@ export function createNavigation({ scenes, onChange, signal }) {
       current.focus({ preventScroll: true });
       return;
     }
-    const id = resolveScene(link.hash, ids);
-    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+    const hash = posts.has(link.hash) ? link.hash : `#${resolveScene(link.hash, ids)}`;
+    if (location.hash !== hash) history.pushState(null, '', hash);
     select();
   });
   function step(direction) {
@@ -91,7 +127,7 @@ export function createNavigation({ scenes, onChange, signal }) {
     for (const panel of readingPanels) {
       on(panel, 'scroll', updateScrollHint);
       observer.observe(panel);
-      for (const entry of panel.querySelectorAll('.entry')) observer.observe(entry);
+      for (const entry of panel.querySelectorAll('.entry, .blog-post')) observer.observe(entry);
     }
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }

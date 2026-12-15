@@ -251,11 +251,12 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 /* Keep the original post's numbering and spacing when copied. */
 .blog-post { font-size: 1.0625rem; line-height: 1.55; color: var(--subheading); }
 .blog-post ol { margin: 0; padding: 0; list-style: none; }
-.blog-post.entry p, .blog-post li { margin: .85em 0 0; white-space: pre-wrap; text-wrap: pretty; }
+.blog-post p, .blog-post li { margin: .85em 0 0; white-space: pre-wrap; text-wrap: pretty; }
 .blog-post li { padding-left: 1em; text-indent: -1em; }
-.blog-post p:first-of-type { color: var(--body); font-size: var(--body-size); }
+.blog-back { display: inline-block; margin-bottom: var(--rule-space); }
+.blog-post .note-byline { color: var(--body); font-size: var(--body-size); line-height: 1.4; }
 @media (min-width: 800px) and (min-height: 461px) {
-  #blog { --reading-top: max(6rem, 16vh); }
+  #blog:has(.blog-post:not([hidden])) { --reading-top: max(6rem, 16vh); }
 }
 /* Reserve space below long reading panels for a scroll cue. */
 :is(#notes, #blog) { max-height: calc(100dvh - var(--reading-top) - 6rem); }
@@ -270,7 +271,7 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
 .scroll-hint span { margin-right: .25rem; }
 /* Keep the publishing source intact while presenting only the book links. */
 .notes-summary, .notes-category, .notes-institution, .note-format, .note-progress { display: none; }
-.entry .note-byline { display: block; margin: .3rem 0 0; }
+.entry .note-byline, .blog-post .note-byline { display: block; margin: .3rem 0 0; }
 .notes-list { list-style: none; margin: 0; padding: 0; }
 .note-link { display: inline-block; }
 @media (max-width: 1100px) and (min-width: 800px) {
@@ -345,7 +346,9 @@ button { padding: .2rem 0; border: 0; font: inherit; color: inherit; background:
   .site-index, .world, .skip-link, .site-loader, .navigation-hint, .scroll-hint { display: none !important; }
   [data-boot="loading"] body > :not(.site-loader):not(script) { visibility: visible; }
   [data-scene], [data-scene][hidden] { display: block !important; position: static; width: 100%; margin: 1.5rem 0; max-height: none; overflow: visible; }
-  .entry:not(.blog-post) { break-inside: avoid; }
+  #blog-index, .blog-back { display: none !important; }
+  .blog-post[hidden] { display: block !important; }
+  .entry { break-inside: avoid; }
   :is(#notes, #blog) { max-height: none; mask-image: none; }
   .section-heading { margin-bottom: .5rem; }
   a { text-decoration: underline; }

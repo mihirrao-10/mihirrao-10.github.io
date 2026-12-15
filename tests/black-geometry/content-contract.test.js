@@ -122,12 +122,15 @@ test('each location sits with its dates in a separate metadata column', async ()
   assert.equal(all(doc, node => hasClass(node, 'entry-summary')).length, 4);
 });
 
-test('the first Blog entry retains the LinkedIn copy, including numbering, spaces and emoji', async () => {
+test('AI in pedagogy retains its verified date and exact body without the introductory note', async () => {
   const blog = all(await document(), node => attr(node, 'id') === 'blog')[0];
-  const post = all(blog, node => node.tagName === 'article' && attr(node, 'aria-labelledby') === 'ai-in-pedagogy')[0];
+  const post = all(blog, node => node.tagName === 'article' && attr(node, 'id') === 'ai-in-pedagogy')[0];
   const blocks = all(post, node => ['p', 'li'].includes(node.tagName)).map(text);
-  assert.equal(blocks.length, 10);
+  const published = all(post, node => node.tagName === 'time')[0];
+  assert.equal(attr(published, 'datetime'), '2026-12-14');
+  assert.equal(text(published), 'December 14, 2026');
+  assert.equal(blocks.length, 9);
   assert.equal(all(post, node => node.tagName === 'img').length, 0);
   const digest = createHash('sha256').update(blocks.join('\n\n') + '\n').digest('hex');
-  assert.equal(digest, 'b2281a6588cd37bce68caeafb710f8a004be479860a9c8dbab215a4312d85300');
+  assert.equal(digest, '5679093b148719f6baa9d427b2593163116e5c51af663ea53f0a9548a1ee1c9b');
 });

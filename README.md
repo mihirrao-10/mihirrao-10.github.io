@@ -154,9 +154,12 @@ The beige homepage has eight links and no secondary navigation:
 About, Education, Industry experience, Publications, Teaching, Projects,
 Personal notes, and Blog. Education and industry show locations; Notes shows each book
 with its author. Its generated source block stays intact.
-The Blog link opens `#blog`. Each post is an article in the scrollable reading
-panel. The first post keeps its original LinkedIn wording, including the
-numbered points. Notes and Blog show a scroll cue while more text remains.
+The Blog link opens `#blog`. To add a post, copy the hidden `.blog-post`
+article inside that section. Give it a unique slug as its ID, update the
+heading and its label reference, and set both the visible date and ISO
+`datetime`. Navigation lists articles newest first and links each title to
+`#blog/<slug>` within the same scene. Notes and Blog show a scroll cue
+while more text remains.
 Native hash links, old section aliases, reload, and browser history select the
 corresponding text and sculpture without document scrolling. Tabs and left/right
 arrow keys move between pages and start each destination at the top. The small

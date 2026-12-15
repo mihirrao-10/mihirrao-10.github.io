@@ -97,6 +97,16 @@ for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [320, 568]])
     const blog = page.locator('#blog'), cue = page.locator('#blog + .scroll-hint');
     await expect(page).toHaveTitle('Blog · Mihir Rao');
     await expect(page.locator('#sculpture-poster')).toHaveAttribute('src', /sculpture-blog\.svg\?v=/);
+    const link = blog.getByRole('link', { name: 'AI in pedagogy' });
+    await expect(link).toHaveAttribute('href', '#blog/ai-in-pedagogy');
+    await expect(blog.locator('#blog-index time')).toHaveText('December 14, 2026');
+    await expect(blog.locator('article')).toBeHidden();
+    await expect(cue).toBeHidden();
+    await link.click();
+    await expect(page).toHaveTitle('AI in pedagogy · Mihir Rao');
+    await expect(page.locator('.site-index a[href="#blog"]')).toHaveAttribute('aria-current', 'page');
+    await expect(blog.locator('article')).toBeVisible();
+    await expect(link).toBeHidden();
     await expect(cue).toBeVisible();
     const panel = await blog.boundingBox(), hint = await cue.boundingBox();
     const nav = await page.locator('.site-index').boundingBox();
@@ -114,5 +124,45 @@ for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [320, 568]])
     await current(page, 'blog');
     await expect(cue).toBeVisible();
     expect(await blog.evaluate(element => element.scrollTop)).toBe(0);
+    await blog.getByRole('link', { name: /All posts/ }).click();
+    await expect(link).toBeFocused();
+    await expect(cue).toBeHidden();
+    await page.goBack();
+    await expect(blog.locator('article')).toBeVisible();
+    await page.goForward();
+    await expect(link).toBeVisible();
   });
 }
+
+test('blog sorts by publication date and opens only the requested post', async ({ page }) => {
+  // Supply out-of-order fixtures only in this browser response.
+  await page.route('http://127.0.0.1:8000/', async route => {
+    const response = await route.fetch();
+    const extra = ['2024-08-01', '2027-01-01'].map(date =>
+      `<article class="blog-post" id="post-${date}" hidden>
+        <h3>Post ${date}</h3><time datetime="${date}">${date}</time>
+      </article>`).join('');
+    const body = (await response.text()).replace('<article class="blog-post"', extra + '<article class="blog-post"');
+    await route.fulfill({ response, body });
+  });
+  await openStatic(page, '/#blog/post-2024-08-01');
+  await expect(page.locator('#blog article:visible h3')).toHaveText('Post 2024-08-01');
+  await page.locator('.blog-back').click();
+  const links = page.locator('#blog-index a');
+  await expect(links).toHaveText(['Post 2027-01-01', 'AI in pedagogy', 'Post 2024-08-01']);
+  await links.first().click();
+  await expect(page.locator('#blog article:visible h3')).toHaveText('Post 2027-01-01');
+  await page.locator('.site-index a[href="#blog"]').click();
+  await expect(links.first()).toBeVisible();
+});
+
+test('a direct blog link keeps the same live artwork when returning to the index', async ({ page }) => {
+  await page.goto('/?bg-debug#blog/ai-in-pedagogy');
+  await expect(page.locator('body')).toHaveAttribute('data-experience-state', 'ready', { timeout: 30000 });
+  const target = await page.locator('#blog').getAttribute('data-target');
+  await expect(page.locator('#ai-in-pedagogy')).toBeVisible();
+  await page.locator('.blog-back').click();
+  await expect(page.locator('#blog-index')).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-sculpture', target);
+  await expect(page.locator('.world canvas')).toBeVisible();
+});
