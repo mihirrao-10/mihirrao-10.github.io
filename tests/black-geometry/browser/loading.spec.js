@@ -25,7 +25,7 @@ test('graphics warmup uploads every scene in a small buffer and restores full re
   await page.goto('/?bg-debug');
   await expect.poll(() => page.evaluate(() => !!window.preparedBuffers)).toBe(true);
   const { draws, width, height, world } = await page.evaluate(() => window.preparedBuffers);
-  expect(world.warmedTargets).toBe(7);
+  expect(world.warmedTargets).toBe(8);
   expect(draws[0]).toEqual([64, 64]);
   expect(draws.at(-1)).toEqual([width, height]);
   expect(width).toBe(Math.floor(world.width * world.dpr));
@@ -113,7 +113,7 @@ for (const [port, width, height] of [[8000, 1440, 900], [8001, 390, 844]]) {
       await expect(page.locator('html')).toHaveAttribute('data-boot', 'complete', { timeout: 30000 });
       const reveal = await page.evaluate(() => window.loaderReveal);
       expect(reveal.state).toBe('ready');
-      expect(reveal.world.warmedTargets).toBe(7);
+      expect(reveal.world.warmedTargets).toBe(8);
       expect(reveal.world.frames).toBeGreaterThan(8);
       await expect(loader).toHaveCSS('transition-duration', '0.65s, 0s');
       await expect(loader).toBeHidden();

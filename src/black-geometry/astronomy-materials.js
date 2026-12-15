@@ -149,16 +149,16 @@ gl_PointSize=clamp(natural,2.1,mix(9.0,45.0,soft)*pixelRatio);
 // Preserve integrated coverage when subpixel stars meet the raster size floor.
 alpha=strength*min(1.0,natural*natural/(gl_PointSize*gl_PointSize))*(.96+.04*sin(time*.35+phase));}`;
 const POINT_FRAGMENT=`
-uniform float presence,soft;
+uniform float presence,soft,shade;
 varying float alpha;
 void main(){vec2 p=gl_PointCoord-.5;float d=length(p);
 float core=exp(-d*d*27.0)*(1.0-smoothstep(.35,.5,d));
 float cross=.15*(exp(-abs(p.x)*100.0-abs(p.y)*9.0)+exp(-abs(p.y)*100.0-abs(p.x)*9.0));
 float disc=mix(clamp(core*1.7+cross,0.0,1.0),core,soft);
-if(disc*alpha*presence<.001)discard;gl_FragColor=vec4(vec3(.015),disc*alpha*presence);}`;
+if(disc*alpha*presence<.001)discard;gl_FragColor=vec4(vec3(shade),disc*alpha*presence);}`;
 export function pointMaterial(scene,soft=0) {
   const material=new THREE.ShaderMaterial({vertexShader:POINT_VERTEX,fragmentShader:POINT_FRAGMENT,
-    transparent:true,depthWrite:false,depthTest:true,uniforms:{...scene.uniforms,soft:{value:soft},viewportHeight:{value:765}}});
+    transparent:true,depthWrite:false,depthTest:true,uniforms:{...scene.uniforms,soft:{value:soft},shade:{value:.015},viewportHeight:{value:765}}});
   // Most disks rotate about a single axis through the origin.
   material.defaultAttributeValues.orbitCenter = [0, 0, 0];
   material.defaultAttributeValues.orbitAxis = [0, 1, 0];

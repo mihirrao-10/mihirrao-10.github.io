@@ -17,14 +17,13 @@ export function createNavigation({ scenes, onChange, signal }) {
   const ids = scenes.map(scene => scene.id);
   let current;
   const hint = document.querySelector('.navigation-hint');
-  const notes = scenes.find(scene => scene.id === 'notes');
-  const scrollHint = document.querySelector('.notes-scroll-hint');
+  const readingPanels = scenes.filter(scene => scene.nextElementSibling?.matches('.scroll-hint'));
   const updateScrollHint = () => {
-    if (!scrollHint || !notes) return;
-    const remaining = notes.scrollHeight - notes.clientHeight - notes.scrollTop;
-    const hasMore = current === notes && remaining > 1;
-    scrollHint.hidden = !hasMore;
-    notes.toggleAttribute('data-has-more', hasMore);
+    for (const panel of readingPanels) {
+      const hasMore = panel === current && panel.scrollHeight - panel.clientHeight - panel.scrollTop > 1;
+      panel.nextElementSibling.hidden = !hasMore;
+      panel.toggleAttribute('data-has-more', hasMore);
+    }
   };
   if (hint) hint.hidden = false;
   const on = (target, name, handler) => target.addEventListener(name, handler, { signal });
@@ -87,13 +86,13 @@ export function createNavigation({ scenes, onChange, signal }) {
     event.preventDefault();
     if (step(event.key === 'ArrowRight' ? 1 : -1) && hint) hint.hidden = true;
   });
-  if (notes && scrollHint) {
-    on(notes, 'scroll', updateScrollHint);
-    on(window, 'resize', updateScrollHint);
+  if (readingPanels.length) {
     const observer = new ResizeObserver(updateScrollHint);
-    observer.observe(notes);
-    const content = notes.querySelector('.notes-shelf');
-    if (content) observer.observe(content);
+    for (const panel of readingPanels) {
+      on(panel, 'scroll', updateScrollHint);
+      observer.observe(panel);
+      for (const entry of panel.querySelectorAll('.entry')) observer.observe(entry);
+    }
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
   on(window, 'hashchange', select);

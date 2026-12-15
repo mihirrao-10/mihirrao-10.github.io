@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CHAPTERS, chapterState, cameraPose, createTransition, advanceTransition, TRANSITION_SECONDS } from "../../src/black-geometry/scene-state.js";
 import { surfaceData, surfacePoint, pathPoint, TAU } from "../../src/black-geometry/geometry.js";
-const starts=[0,910,1895,3010,3850,4700,5600];
+const starts=[0,910,1895,3010,3850,4700,5600,6500];
 const ranges=CHAPTERS.map((id,index)=>({id,start:starts[index],stop:starts[index]+(index===1?350:0),end:7650}));
-const targets=["hero","education","experience","publications","teaching","projects","notes"];
+const targets=["hero","education","experience","publications","teaching","projects","notes","blog"];
 test("nearest snap intervals always select a complete identity and keep long reading areas readable",()=>{
   for(let i=0;i<ranges.length;i++) {
     const state=chapterState(starts[i],ranges);
@@ -16,7 +16,7 @@ test("nearest snap intervals always select a complete identity and keep long rea
   assert.equal(chapterState(boundary-.01,ranges).target,"education");
   assert.equal(chapterState(boundary+.01,ranges).target,"experience");
   assert.equal(chapterState(NaN,[]).target,"hero");
-  assert.equal(chapterState(99999,ranges).chapter,"notes");
+  assert.equal(chapterState(99999,ranges).chapter,"blog");
   const restored=chapterState(1580,ranges);
   [0,9000,100,6700].forEach(y=>chapterState(y,ranges));
   assert.deepEqual(chapterState(1580,ranges),restored);

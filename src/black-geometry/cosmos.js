@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { ENTRIES } from './scene-state.js';
+import { createMonolith } from './monolith.js';
 import { createBlackHole } from './black-hole.js';
 import { createQuasar } from './quasar.js';
 import { createNebulaCloud } from './nebula-cloud.js';
 import { createGalaxyVolume, createClusterVolume, createCollisionVolume, createGalaxyClusterVolume } from './stellar-volumes.js';
 
-export const COSMIC_TARGETS = Object.freeze(['hero','education','experience','publications','teaching','projects','notes']);
+export const COSMIC_TARGETS = Object.freeze(ENTRIES.map(entry => entry.target));
 
 function blackHole(scene) {
   const content = new THREE.Group(); scene.root.add(content);
@@ -15,7 +17,7 @@ function blackHole(scene) {
 
 export function createCosmos(name, { maps = {} } = {}) {
   const factory = { hero:createClusterVolume, education:createCollisionVolume, experience:createGalaxyVolume,
-    publications:createNebulaCloud, teaching:blackHole, projects:createQuasar, notes:createGalaxyClusterVolume }[name];
+    publications:createNebulaCloud, teaching:blackHole, projects:createQuasar, notes:createGalaxyClusterVolume, blog:createMonolith }[name];
   if (!factory) throw new Error(`Unknown cosmic scene: ${name}`);
   const scene = { root:new THREE.Group(), materials:new Set(), textures:new Set(),
     uniforms:{ time:{value:0}, presence:{value:1}, pixelRatio:{value:1} } };

@@ -10,14 +10,14 @@ The source and tests define current sampling budgets and rendering parameters.
 
 ## Current homepage
 
-The seven scenes use grayscale procedural fields, three-dimensional
+The eight scenes use grayscale procedural fields, three-dimensional
 star populations, and a bent-ray black-hole renderer. Their presentation is
 slightly larger than the previous grayscale version, with no visible triangulation
 or wire overlays. All positions,
 dynamics, and scales are illustrative unless an image-derived field is explicitly
 identified. Dark ink represents luminous density against the beige page.
 
-Each load shuffles these seven subjects across pages, preserving the assignment
+Each load shuffles these eight subjects across pages, preserving the assignment
 while navigating. The names below describe graphics rather than page assignments.
 
 - **Globular cluster:** a globular star cluster with a dense central population and extended
@@ -42,6 +42,10 @@ while navigating. The names below describe graphics rather than page assignments
   lenticular, and spiral galaxies, with larger central members and faint
   intracluster light. Galaxy positions, inclinations, stellar populations, and
   motion are authored; this is not an observed cluster or an N-body simulation.
+- **Monolith:** the site's procedural 1:4:9 slab references *2001: A Space Odyssey*.
+  Its beveled edges catch the light as it turns. A tilted belt of dust travels
+  around it, with inner grains moving faster than the outer ones. The composition
+  uses the site's own geometry, shading, and particle system.
 - **Quasar:** an authored tilted accretion disk, compact active core, and bipolar
   jets, with composition inspired by the user's quasar image. Tightly winding
   bands and loose surrounding filaments frame the disk. A narrow jet extends

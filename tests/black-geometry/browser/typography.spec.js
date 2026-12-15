@@ -20,7 +20,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
       expect([...new Set(styles)], selector).toEqual([size + ' ' + color + ' ' + caps]);
     }
     const lefts = [];
-    for (const id of ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes']) {
+    for (const id of ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes', 'blog']) {
       await page.locator(`.site-index a[href="#${id}"]`).click();
       lefts.push(await page.locator(`#${id}`).evaluate(element => element.getBoundingClientRect().left));
       await expect(page.locator(`#${id}`)).toHaveCSS('text-align', 'left');

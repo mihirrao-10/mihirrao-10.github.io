@@ -5,7 +5,7 @@ const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const normal = (rng, scale = 1) => clamp(gaussian(rng), -3, 3) * scale;
 
-function stars(scene, parent, count, seed, sample, soft = 0) {
+export function stars(scene, parent, count, seed, sample, soft = 0) {
   // Fill the final GPU buffers directly instead of growing and copying JS arrays.
   const rng = random(seed), data = {
     position: new Float32Array(count * 3), starSize: new Float32Array(count),

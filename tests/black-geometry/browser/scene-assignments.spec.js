@@ -10,7 +10,7 @@ test('each launch shuffles all graphics while navigation preserves the assignmen
   await expect.poll(() => page.evaluate(() => !!window.__blackGeometry)).toBe(true);
   const assignment = () => page.locator('[data-scene]').evaluateAll(scenes => scenes.map(scene => scene.dataset.target));
   const first = await assignment();
-  expect(new Set(first).size).toBe(7);
+  expect(new Set(first).size).toBe(8);
   await page.locator('.site-index a[href="#education"]').click();
   await page.locator('.site-index a[href="#notes"]').click();
   expect(await assignment()).toEqual(first);

@@ -36,7 +36,7 @@ test('arrow keys wrap both ends and hide the hint until reload', async ({ page }
   await page.locator('.site-index a[href="#top"]').click();
   await expect(hint).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await current(page, 'notes');
+  await current(page, 'blog');
   await expect(hint).toBeHidden();
   await page.keyboard.press('ArrowRight');
   await current(page, 'top');
@@ -87,3 +87,32 @@ test('the sculpture retains its own mouse and keyboard controls', async ({ page 
   await current(page, 'top');
   await expect(page.locator('.navigation-hint')).toBeVisible();
 });
+
+for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [320, 568]]) {
+  test(`blog scrolls independently and restores its top at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => { Math.random = () => .999; });
+    await openStatic(page, '/#blog');
+    const blog = page.locator('#blog'), cue = page.locator('#blog + .scroll-hint');
+    await expect(page).toHaveTitle('Blog · Mihir Rao');
+    await expect(page.locator('#sculpture-poster')).toHaveAttribute('src', /sculpture-blog\.svg\?v=/);
+    await expect(cue).toBeVisible();
+    const panel = await blog.boundingBox(), hint = await cue.boundingBox();
+    const nav = await page.locator('.site-index').boundingBox();
+    expect(nav.y + nav.height).toBeLessThan(panel.y);
+    expect(panel.y + panel.height).toBeLessThan(hint.y);
+    expect(hint.y + hint.height).toBeLessThan((await page.locator('.navigation-hint').boundingBox()).y);
+    await blog.focus();
+    await page.keyboard.press('End');
+    await expect(cue).toBeHidden();
+    await expect(blog.locator('p').last()).toBeInViewport({ ratio: .98 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.keyboard.press('ArrowLeft');
+    await current(page, 'notes');
+    await page.goBack();
+    await current(page, 'blog');
+    await expect(cue).toBeVisible();
+    expect(await blog.evaluate(element => element.scrollTop)).toBe(0);
+  });
+}

@@ -40,7 +40,7 @@ async function waitForReveal(page) {
   expect(reveal.state).toBe('ready');
   expect(reveal.fonts).toBe('loaded');
   expect(world.preparedScenes.slice().sort()).toEqual(targets);
-  expect(world.warmedTargets).toBe(7);
+  expect(world.warmedTargets).toBe(targets.length);
   expect(world.preparedMaps).toEqual([]);
   expect(world.gpuReady).toBe(true);
   expect(world.liveFrameReady).toBe(true);
@@ -61,7 +61,7 @@ async function settle(page, target) {
     .toEqual({ [target]: 1 });
 }
 
-test('all seven first visits and repeats reuse shaders, buffers, and uploaded maps after reveal', async ({ page }) => {
+test('all eight first visits and repeats reuse shaders, buffers, and uploaded maps after reveal', async ({ page }) => {
   test.setTimeout(120000);
   await instrumentPreparation(page);
   const errors = [], textureRequests = []; page.on('pageerror', error => errors.push(error.message));
@@ -123,7 +123,7 @@ test('rapid skips and reversals retain complete scene coverage and settle on the
         }
       }
       // Include immediate reversals and more than two overlapping destinations.
-      const sequence = [sections[1], sections[0], sections[2], sections[4], sections[3], sections[6], sections[5]];
+      const sequence = [sections[1], sections[0], sections[2], sections[4], sections[3], sections[6], sections[7], sections[5]];
       for (const section of sequence) {
         document.querySelector(`.site-index a[href="#${section}"]`).click();
         await frames(2);

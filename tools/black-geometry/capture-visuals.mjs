@@ -29,5 +29,5 @@ try {
     } finally { await context.close(); }
   }
   await fs.writeFile(`${output}/observations.json`, JSON.stringify({ errors, observations }, null, 2) + '\n');
-  console.log('Captured all seven pages, transitions, and a desktop video.', errors);
+  console.log('Captured all pages, transitions, and a desktop video.', errors);
 } finally { await browser.close(); }

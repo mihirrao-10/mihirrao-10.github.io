@@ -6,6 +6,7 @@ export const ENTRIES = Object.freeze([
   { id: "teaching", target: "teaching", section: "teaching" },
   { id: "projects", target: "projects", section: "personal-projects" },
   { id: "notes", target: "notes", section: "notes" },
+  { id: "blog", target: "blog", section: "blog" },
 ]);
 export const CHAPTERS = ENTRIES.map(({ id }) => id);
 export const clamp = (x, lo = 0, hi = 1) =>
@@ -72,7 +73,7 @@ export function cameraPose(state, { time = 0, pointer = [0, 0], fullMotion = tru
   const b = TARGET_POSES[state.nextTarget] || a;
   const pose = a.map((value, i) => mix(value, b[i], state.blend));
   if (fullMotion) {
-    if (['hero', 'education', 'experience', 'publications', 'teaching', 'projects', 'notes'].includes(state.target)) {
+    if (Object.hasOwn(TARGET_POSES, state.target)) {
       pose[3] += .14 + Math.sin(time * .075) * .045 + clamp(pointer[1], -1, 1) * .015;
       pose[4] += .18 + Math.sin(time * .035) * .15 + clamp(pointer[0], -1, 1) * .025;
       pose[5] += Math.sin(time * .06) * .025;

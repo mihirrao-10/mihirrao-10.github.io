@@ -15,7 +15,7 @@ for (const [width, height, motion] of [[390, 844, 'reduce'], [768, 1024, 'no-pre
     await expect(page.locator('.animation-action')).toHaveCount(0);
     const before = await snapshot(page);
     expect(before.motion).toBe('full');
-    expect(before.world.warmedTargets).toBe(7);
+    expect(before.world.warmedTargets).toBe(8);
     await expect.poll(async () => (await snapshot(page)).orbitTime).toBeGreaterThan(before.orbitTime + .2);
   });
 }
@@ -53,14 +53,14 @@ for (const [width, height] of [[390, 844], [768, 1024]]) test(`touch layout at $
   } finally { await context.close(); }
 });
 
-for (const touch of [false, true]) test(`all seven sculptures accept full 3D ${touch ? 'touch' : 'mouse'} rotation`, async ({ browser }) => {
+for (const touch of [false, true]) test(`all eight sculptures accept full 3D ${touch ? 'touch' : 'mouse'} rotation`, async ({ browser }) => {
   test.setTimeout(120000);
   const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, hasTouch: touch, isMobile: touch });
   const page = await context.newPage();
   try {
     await ready(page);
     const world = page.locator('.world');
-    for (const id of ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes']) {
+    for (const id of ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes', 'blog']) {
       await page.locator(`.site-index a[href="#${id}"]`).click();
       const target = await page.locator(`#${id}`).getAttribute('data-target');
       await expect.poll(async () => {

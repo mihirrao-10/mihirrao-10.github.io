@@ -8,7 +8,7 @@ The two research projects deploy from their own sibling repositories.
 
 | Path | Purpose |
 |---|---|
-| `index.html` | All homepage content, native links, and generated Notes. |
+| `index.html` | Homepage sections, blog posts, native links, and generated Notes. |
 | `assets/css/black-geometry.css` | Styles and local font declarations. |
 | `assets/fonts/` | Original STIX Two Text subsets, provenance, and OFL license. |
 | `src/black-geometry/` | Runtime and sculpture source. |
@@ -49,7 +49,7 @@ sculpture interaction, fallback, and browser history. Browser evidence is ignore
 under `.artifacts/`. Chromium and WebKit tests cover simulated gestures; physical
 trackpad/Safari/iPhone behavior requires separate hands-on review.
 
-With the local server running, the maintenance tools use the same seven page
+With the local server running, the maintenance tools use the same eight page
 entries as the runtime. Set `PLAYWRIGHT_BROWSERS_PATH=./node_modules/.cache/ms-playwright`
 and run `node tools/black-geometry/diagnostics.js` for Chromium frame timings,
 `node tools/black-geometry/profile-webkit.js` for WebKit, or
@@ -85,9 +85,9 @@ The STIX Two Text page starts the animation automatically on supported devices.
 If graphics fail, static SVGs retain the content and native links. Print uses
 dark text on white.
 
-One WebGL context renders seven grayscale subjects: a globular star cluster,
-colliding galaxies, the Milky Way, a nebula, a black hole, a quasar, and a galaxy
-cluster. Each page load shuffles a one-to-one assignment across the seven pages;
+One WebGL context renders eight grayscale subjects: a globular star cluster,
+colliding galaxies, the Milky Way, a nebula, a black hole, a quasar, a galaxy
+cluster, and a monolith. Each page load shuffles a one-to-one assignment across the eight pages;
 the assignment stays fixed during navigation and browser history within that
 visit. Fallback posters follow the same assignment. The quasar has a tilted,
 continuously sampled turbulent accretion disk, asymmetric filament ribbons,
@@ -95,6 +95,10 @@ a soft surrounding gas envelope, and narrow animated bipolar jets.
 The galaxy cluster contains many separate elliptical and spiral galaxies,
 with larger central members, varied inclinations, and faint intracluster light.
 Its structure, distances, and motion are illustrative.
+
+The black monolith has a thin, tilted belt of 42,000 orbiting grains. Like
+the other subjects, it can appear on any page. Its poster uses the same
+geometry and dust positions as the first live frame.
 
 The nebula is a loose cloud of 238,000 fine dust grains, curling filaments,
 and faint haze particles. Grains swirl around local knots and drift on
@@ -129,7 +133,7 @@ sequence. It fades away after fonts, procedural scenes, shaders,
 uploaded GPU buffers, warm-up draws, a GPU fence, and the first live frame are
 ready. The graphics chunk is preloaded with the document, and graphics/font
 preparation runs concurrently. Shader compilation overlaps particle generation.
-All seven scenes warm their complete geometry,
+All eight scenes warm their complete geometry,
 textures, and shaders in a small hidden multisampled buffer. The same render
 path restores display resolution for the assigned initial scene and a GPU
 fence. A second fence completes the first live frame before the loader fades.
@@ -146,10 +150,13 @@ retains fine detail. Resolution adapts separately for each scene, so slow frames
 on the black-hole page do not soften subsequent scenes; geometry detail stays fixed. Runtime and poster URLs carry content hashes so returning visitors receive the
 current visuals.
 
-The beige homepage has seven links and no secondary navigation:
-About, Education, Industry experience, Publications, Teaching, Projects, and
-Personal notes. Education and industry show locations; Notes shows each book
+The beige homepage has eight links and no secondary navigation:
+About, Education, Industry experience, Publications, Teaching, Projects,
+Personal notes, and Blog. Education and industry show locations; Notes shows each book
 with its author. Its generated source block stays intact.
+The Blog link opens `#blog`. Each post is an article in the scrollable reading
+panel. The first post keeps its original LinkedIn wording, including the
+numbered points. Notes and Blog show a scroll cue while more text remains.
 Native hash links, old section aliases, reload, and browser history select the
 corresponding text and sculpture without document scrolling. Tabs and left/right
 arrow keys move between pages and start each destination at the top. The small

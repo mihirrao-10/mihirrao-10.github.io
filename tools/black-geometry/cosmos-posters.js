@@ -53,9 +53,9 @@ function monolithAlpha(nx,ny,nz,x,y,z){
   const lx=-.7/Math.sqrt(2.13),ly=.8/Math.sqrt(2.13),lz=1/Math.sqrt(2.13);
   const diffuse=Math.max(0,nx*lx+ny*ly+nz*lz),hy=vy+ly,hx=vx+lx,hz=vz+lz;
   const spec=Math.max(0,(nx*hx+ny*hy+nz*hz)/Math.hypot(hx,hy,hz))**90;
-  const ry=-vy+2*dot*ny,strip=Math.exp(-(((rx+.78)/.035)**4))*(.62+.38*THREE.MathUtils.smoothstep(ry,-.8,.8));
+  const ry=-vy+2*dot*ny,strip=Math.exp(-(((rx+.78)/.14)**2))*(.62+.38*THREE.MathUtils.smoothstep(ry,-.8,.8));
   const other=Math.exp(-(((rx-.65)/.10)**4))*.45;
-  return 1-(.012+.035*diffuse+.38*strip+.18*other+.22*spec+.10*(1-dot)**4)/.975;
+  return 1-(.006+.043*diffuse+.055*strip+.13*other+.065*spec+.15*(1-dot)**4)/.975;
 }
 
 // A small deterministic software renderer keeps the fallback detailed without
@@ -68,10 +68,10 @@ export function cosmicPoster(scene){
   const focal=height/(2*Math.tan(35*Math.PI/360)),scale=3.14/scene.radius;
   const scaleMatrix=new THREE.Matrix4().makeScale(scale,scale,scale);
   const point=new THREE.Vector3(),normal=new THREE.Vector3();
-  const blend=(x,y,z,alpha,write=false)=>{
+  const blend=(x,y,z,alpha,write=false,shade=0)=>{
     if(x<0||x>=width||y<0||y>=height||alpha<.001)return;
     const index=y*width+x;if(z<depth[index]-.001)return;
-    const at=index*4,old=pixels[at+3]/255,next=alpha+old*(1-alpha);
+    const at=index*4,old=pixels[at+3]/255,next=alpha*(1-shade)+old*(1-alpha);
     pixels[at]=pixels[at+1]=pixels[at+2]=6;pixels[at+3]=Math.round(clamp(next)*255);
     if(write)depth[index]=z;
   };
@@ -146,13 +146,15 @@ export function cosmicPoster(scene){
           }
         }
       }else if(object.isPoints){
+        // Over the slab, lighter foreground grains remove some ink.
+        const shade=scene.volumeKind==='monolith'?object.material.uniforms.shade.value:0;
         const sizes=geometry.attributes.starSize,strengths=geometry.attributes.strength,soft=object.userData.posterSoft;
         for(let i=0;i<positions.count;i++){
           const x=projected[i*3],y=projected[i*3+1],z=projected[i*3+2];
           const natural=object.userData.posterWorldSize?sizes.getX(i)*focal*new THREE.Vector3().setFromMatrixScale(matrix).x/(12-z)*.5:Math.min(soft?18:4,sizes.getX(i)*.7);
           const radius=Math.max(.4,natural),strength=strengths.getX(i)*(object.userData.posterWorldSize?Math.min(1,natural*natural/(radius*radius)):1);
           for(let yy=Math.floor(y-radius);yy<=Math.ceil(y+radius);yy++)for(let xx=Math.floor(x-radius);xx<=Math.ceil(x+radius);xx++){
-            const d=((xx+.5-x)**2+(yy+.5-y)**2)/(radius*radius);if(d>1)continue;blend(xx,yy,z,Math.exp(-d*(soft?5:4))*strength);
+            const d=((xx+.5-x)**2+(yy+.5-y)**2)/(radius*radius);if(d>1)continue;blend(xx,yy,z,Math.exp(-d*(soft?5:4))*strength,false,shade);
           }
         }
       }else if(object.isLineSegments){

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { parse } from 'parse5';
 import { contentContract, all, attr, hasClass, text, normalize } from './contract.js';
@@ -13,15 +14,15 @@ test('concise content matches the authorized revision and retains its destinatio
   assert.deepEqual(contentContract(html), baseline);
 });
 
-test('the seven main links reach one complete page each, without secondary controls', async () => {
+test('the eight main links reach one complete page each, without secondary controls', async () => {
   const doc = await document();
   const scenes = all(doc, node => attr(node, 'data-scene'));
-  assert.deepEqual(scenes.map(node => attr(node, 'id')), ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes']);
+  assert.deepEqual(scenes.map(node => attr(node, 'id')), ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes', 'blog']);
   const index = all(doc, node => hasClass(node, 'site-index'))[0];
   const links = all(index, node => node.tagName === 'a');
-  assert.deepEqual(links.map(node => normalize(text(node))), ['About', 'Education', 'Industry experience', 'Publications', 'Teaching', 'Projects', 'Personal notes']);
+  assert.deepEqual(links.map(node => normalize(text(node))), ['About', 'Education', 'Industry experience', 'Publications', 'Teaching', 'Projects', 'Personal notes', 'Blog']);
   assert.deepEqual(links.map(node => attr(node, 'href')), scenes.map(node => `#${attr(node, 'id')}`));
-  assert.equal(new Set(scenes.map(node => attr(node, 'data-target'))).size, 7);
+  assert.equal(new Set(scenes.map(node => attr(node, 'data-target'))).size, 8);
   assert.equal(links.filter(node => attr(node, 'aria-current') === 'page').length, 1);
   assert.equal(all(doc, node => ['page-index', 'detail-pagination', 'education-pagination', 'scene-next'].some(name => hasClass(node, name))).length, 0);
   for (const id of ['education', 'experience', 'personal-projects']) {
@@ -119,4 +120,14 @@ test('each location sits with its dates in a separate metadata column', async ()
     assert.equal(all(column, node => hasClass(node, 'entry-location')).length, 1);
   }
   assert.equal(all(doc, node => hasClass(node, 'entry-summary')).length, 4);
+});
+
+test('the first Blog entry retains the LinkedIn copy, including numbering, spaces and emoji', async () => {
+  const blog = all(await document(), node => attr(node, 'id') === 'blog')[0];
+  const post = all(blog, node => node.tagName === 'article' && attr(node, 'aria-labelledby') === 'ai-in-pedagogy')[0];
+  const blocks = all(post, node => ['p', 'li'].includes(node.tagName)).map(text);
+  assert.equal(blocks.length, 10);
+  assert.equal(all(post, node => node.tagName === 'img').length, 0);
+  const digest = createHash('sha256').update(blocks.join('\n\n') + '\n').digest('hex');
+  assert.equal(digest, 'b2281a6588cd37bce68caeafb710f8a004be479860a9c8dbab215a4312d85300');
 });

@@ -46,7 +46,7 @@ try{
  await fs.writeFile(`${output}/captured-weights.json`,JSON.stringify(images.map(({weights})=>weights)));
  assert.ok(images.some(({weights})=>Object.values(weights).filter(weight=>weight>0).length>1),'Capture an actual intermediate dissolve frame');
  await page.evaluate(()=>{window.auditPhase='interruptions';});
- for(const target of ['hero','projects','notes','projects','teaching','education','experience','publications']){await select(target);await page.waitForTimeout(65);}
+ for(const target of ['hero','projects','notes','projects','teaching','education','experience','publications','blog']){await select(target);await page.waitForTimeout(65);}
  await page.waitForTimeout(700);
  await page.evaluate(()=>{window.auditPhase='drag';});
  const box=await page.locator('.world').boundingBox();
@@ -62,7 +62,7 @@ try{
  for(const {ink,world} of frames){
   assert.ok(ink>0,'Every presented frame must contain artwork');
   assert.equal(world.fitScales.length,Object.values(world.sceneWeights).filter(weight=>weight>0).length,'Render every visible contribution on its first frame');
-  assert.ok(world.gpuReady&&world.liveFrameReady&&world.preparedScenes.length===7);
+  assert.ok(world.gpuReady&&world.liveFrameReady&&world.preparedScenes.length===Object.keys(sections).length);
   assert.ok(Math.abs(Object.values(world.sceneWeights).reduce((a,b)=>a+b,0)-1)<1e-10);
  }
  console.log(JSON.stringify({output,errors,frames:frames.length,ready:frames[0]?.world,minimumInk:Math.min(...frames.map(f=>f.ink)),maximumInk:Math.max(...frames.map(f=>f.ink))}));

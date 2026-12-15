@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const snapshot = page => page.evaluate(() => window.__blackGeometry.snapshot());
-const scenes = ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes'];
+const scenes = ['top', 'education', 'experience', 'publications', 'teaching', 'personal-projects', 'notes', 'blog'];
 const targetFor = (page, id) => page.locator(`#${id}`).getAttribute('data-target');
 async function select(page, id) {
   await page.locator(`.site-index a[href="#${id}"]`).click();
@@ -34,8 +34,8 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768],
       expect(dimensions.scrollWidth).toBeLessThanOrEqual(width);
       expect(dimensions.y).toBe(0);
       if (dimensions.overflow) {
-        // Longer notes lists scroll inside the panel while the document stays fixed.
-        expect(id).toBe('notes');
+        // Notes and posts scroll inside the panel while the document stays fixed.
+        expect(['notes', 'blog']).toContain(id);
         const panel = page.locator(`#${id}`);
         await expect(panel).toHaveCSS('overflow-y', 'auto');
         const scroll = await panel.evaluate(element => {
@@ -55,7 +55,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768],
   });
 }
 
-test('menu switches seven translucent cosmic scenes and supports rapid reversals', async ({ page }) => {
+test('menu switches eight translucent cosmic scenes and supports rapid reversals', async ({ page }) => {
   await live(page);
   for (const id of scenes) {
     await select(page, id);
@@ -65,8 +65,8 @@ test('menu switches seven translucent cosmic scenes and supports rapid reversals
       return [world.target, world.nextTarget, world.blend];
     }).toEqual([target, target, 0]);
     const { world } = await snapshot(page);
-    expect(world.decodedTargets).toBe(7);
-    expect(world.warmedTargets).toBe(7);
+    expect(world.decodedTargets).toBe(scenes.length);
+    expect(world.warmedTargets).toBe(scenes.length);
     expect(world.finiteActiveBuffers).toBe(true);
     const cosmic = true;
     expect(world.depthPrepass).toBe(!cosmic);
@@ -109,7 +109,7 @@ test('each section shows both entries with no secondary navigation or detail con
     await expect(page.locator(`#${id} .entry:visible`)).toHaveCount(2);
     await expect(page.locator(`#${id} button, .page-index`)).toHaveCount(0);
   }
-  await expect(page.locator('.site-index a')).toHaveCount(7);
+  await expect(page.locator('.site-index a')).toHaveCount(scenes.length);
 });
 
 test('content and navigation remain usable while sculpture data is unavailable', async ({ page }) => {

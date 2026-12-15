@@ -68,11 +68,11 @@ test('the mathematical introduction is lighter and the Notes opacity stays uncha
   assert.equal(sculptureOpacity('notes'), .32);
 });
 
-test('navigation preserves seven distinct cosmic subjects',()=>{
+test('navigation preserves eight distinct cosmic subjects',()=>{
   const themes = COSMIC_TARGETS.map(target=>{
     const scene=createCosmos(target);const theme=scene.theme;scene.dispose();return theme;
   });
-  assert.equal(new Set(themes).size,7);
+  assert.equal(new Set(themes).size,8);
 });
 
 for(const name of ['hero','education','experience','publications','notes'])test(`${name} contains stars distributed in three dimensions`,()=>{
@@ -88,8 +88,8 @@ for(const name of ['hero','education','experience','publications','notes'])test(
 });
 
 
-test('the graphic pool contains seven distinct cosmic subjects', () => {
-  const expected = ['Globular star cluster', 'Colliding galaxies', 'Milky Way', 'Nebula', 'Black hole', 'Quasar', 'Galaxy cluster'];
+test('the graphic pool contains eight distinct cosmic subjects', () => {
+  const expected = ['Globular star cluster', 'Colliding galaxies', 'Milky Way', 'Nebula', 'Black hole', 'Quasar', 'Galaxy cluster', 'Monolith'];
   assert.deepEqual(COSMIC_TARGETS.map(name => { const scene = createCosmos(name); const theme = scene.theme; scene.dispose(); return theme; }), expected);
 });
 
@@ -179,5 +179,20 @@ test('the galaxy cluster contains distinct galaxy populations across depth withi
   });
   assert.ok(particles >= 50000 && particles <= 180000);
   assert.ok(draws <= 10, 'Member galaxies should share batched buffers');
+  scene.dispose();
+});
+
+test('the monolith has 1:4:9 proportions and orbiting dust with depth occlusion', () => {
+  const scene = createCosmos('blog');
+  const [slab, belt] = scene.root.children[0].children;
+  slab.geometry.computeBoundingBox();
+  const { x, y, z } = slab.geometry.boundingBox.getSize(new THREE.Vector3());
+  assert.ok(Math.abs(x / z - 4) < 1e-5 && Math.abs(y / z - 9) < 1e-5);
+  assert.ok(slab.material.depthWrite && belt.material.depthTest && belt.renderOrder > slab.renderOrder);
+  const { rate, position } = belt.geometry.attributes;
+  assert.ok(rate.array.every(speed => speed > 0));
+  for (let i = 0; i < position.count; i++) {
+    assert.ok(new THREE.Vector3().fromBufferAttribute(position, i).length() < scene.radius);
+  }
   scene.dispose();
 });
